@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>店家管理後台 — ShopPage TW</title>
+  <meta name="description" content="使用專屬網址代碼與編輯金鑰登入 ShopPage TW 後台，即時檢視成效、處理 90 天預約收件匣、更新店家資訊與匯出 CSV/HTML。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body class="min-h-[100dvh] flex flex-col" data-theme="cafe">
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/92 backdrop-blur-md border-b border-[#E8E2D9]">
+    <div class="max-w-[1100px] mx-auto px-5 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 no-underline text-[#1F1D1A]">
+        <span class="w-8 h-8 rounded-[10px] text-white inline-flex items-center justify-center shrink-0" style="background:var(--accent);">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/>
+            <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/>
+            <path d="M9 21V13h6v8"/>
+          </svg>
+        </span>
+        <span class="font-bold tracking-tight text-[17px]">ShopPage TW</span>
+        <span class="text-xs text-[#6B655E] hidden sm:inline">/ 店家管理後台</span>
+      </a>
+
+      <div class="flex items-center gap-2.5">
+        <a href="/create.html" class="btn-tactile btn-secondary px-4 text-xs sm:text-sm">建立新店家</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1100px] w-full mx-auto px-5 py-8 flex-1">
+    <!-- Auth Gate View -->
+    <section id="auth-section" class="max-w-md mx-auto mt-4 sm:mt-10">
+      <div class="surface-card p-6 sm:p-8 space-y-5">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#8C4A27] mb-1">Zero-Account Access</div>
+          <h1 class="text-2xl font-bold text-[#1F1D1A]">免帳號金鑰登入</h1>
+          <p class="text-sm text-[#6B655E] mt-1">請輸入您的專屬網址代碼與建立時取得的編輯金鑰，即可查看預約收件匣與修改官網資料。</p>
+        </div>
+
+        <form id="auth-form" class="space-y-4" novalidate>
+          <div>
+            <label for="auth-slug" class="block text-sm font-semibold mb-1.5">店家網址代碼（slug）</label>
+            <div class="flex items-stretch">
+              <span class="inline-flex items-center px-3 rounded-l-[12px] border border-r-0 border-[#E8E2D9] bg-[#FAF8F5] text-sm font-mono-tw text-[#6B655E]">/s/</span>
+              <input id="auth-slug" type="text" maxlength="40" class="tw-input rounded-l-none font-mono-tw" placeholder="例如：lingya-roast" required />
+            </div>
+          </div>
+
+          <div>
+            <label for="auth-key" class="block text-sm font-semibold mb-1.5">編輯金鑰（edit_key）</label>
+            <input id="auth-key" type="password" autocomplete="off" class="tw-input font-mono-tw" placeholder="mts_tw_xxxxxxxxxxxx" required />
+          </div>
+
+          <div id="auth-error" class="hidden p-3 rounded-xl bg-[#FEE2E2] text-[#B91C1C] text-xs font-medium"></div>
+
+          <button type="submit" id="auth-submit-btn" class="btn-tactile btn-primary w-full text-sm font-bold">
+            驗證並進入後台
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Authenticated Console View -->
+    <section id="console-section" class="hidden space-y-6">
+      <!-- Top Shop Summary Bar -->
+      <div class="surface-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="console-category-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
+            <span id="console-slug-pill" class="font-mono-tw text-xs text-[#6B655E]"></span>
+          </div>
+          <h1 id="console-shop-name" class="text-2xl font-bold text-[#1F1D1A]"></h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="console-open-site" href="#" target="_blank" rel="noopener noreferrer" class="btn-tactile btn-primary px-4 text-xs sm:text-sm">開啟手機官網</a>
+          <button type="button" id="console-copy-url" class="btn-tactile btn-secondary px-3.5 text-xs sm:text-sm">複製網址</button>
+          <button type="button" id="console-download-html" class="btn-tactile btn-secondary px-3.5 text-xs sm:text-sm">下載獨立單頁 HTML</button>
+          <button type="button" id="console-logout" class="btn-tactile btn-secondary px-3.5 text-xs sm:text-sm text-[#6B655E]">登出</button>
+        </div>
+      </div>
+
+      <!-- 3 KPI Stats Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="surface-card p-5">
+          <div class="text-xs font-semibold text-[#6B655E]">官網瀏覽次數</div>
+          <div id="stat-views" class="text-3xl font-bold text-[#1F1D1A] mt-1 tabular-nums">0</div>
+          <div class="text-xs text-[#6B655E] mt-1">無第三方追蹤 Cookie</div>
+        </div>
+        <div class="surface-card p-5">
+          <div class="text-xs font-semibold text-[#6B655E]">電話撥打點擊</div>
+          <div id="stat-calls" class="text-3xl font-bold text-[#1F1D1A] mt-1 tabular-nums">0</div>
+          <div class="text-xs text-[#6B655E] mt-1">底部行動列撥打統計</div>
+        </div>
+        <div class="surface-card p-5">
+          <div class="text-xs font-semibold text-[#6B655E]">LINE 聯繫點擊</div>
+          <div id="stat-lines" class="text-3xl font-bold text-[#06C755] mt-1 tabular-nums">0</div>
+          <div class="text-xs text-[#6B655E] mt-1">官方 LINE 導流點擊</div>
+        </div>
+      </div>
+
+      <!-- Console Mode Tabs -->
+      <div class="flex items-center gap-2 border-b border-[#E8E2D9] pb-3">
+        <button type="button" id="tab-inquiries" class="btn-tactile btn-primary px-4 text-sm min-h-[40px]">
+          預約收件匣（90 天內）
+        </button>
+        <button type="button" id="tab-editor" class="btn-tactile btn-secondary px-4 text-sm min-h-[40px]">
+          編輯店家資料
+        </button>
+      </div>
+
+      <!-- Panel 1: 90-Day Inquiries Inbox -->
+      <div id="panel-inquiries" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button type="button" data-inq-filter="pending" class="inq-filter-btn text-xs font-semibold px-3.5 py-2 rounded-full bg-[#1F1D1A] text-white cursor-pointer border-0">
+              待處理 (<span id="count-pending" class="tabular-nums">0</span>)
+            </button>
+            <button type="button" data-inq-filter="handled" class="inq-filter-btn text-xs font-semibold px-3.5 py-2 rounded-full bg-white text-[#6B655E] border border-[#E8E2D9] cursor-pointer">
+              已處理 (<span id="count-handled" class="tabular-nums">0</span>)
+            </button>
+            <button type="button" data-inq-filter="all" class="inq-filter-btn text-xs font-semibold px-3.5 py-2 rounded-full bg-white text-[#6B655E] border border-[#E8E2D9] cursor-pointer">
+              全部 (<span id="count-all" class="tabular-nums">0</span>)
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="refresh-console-btn" class="btn-tactile btn-secondary px-3.5 text-xs min-h-[38px]">重新整理</button>
+            <button type="button" id="export-csv-btn" class="btn-tactile btn-secondary px-4 text-xs min-h-[38px]">
+              匯出 CSV（Excel 適用）
+            </button>
+          </div>
+        </div>
+
+        <div id="inquiries-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Panel 2: Edit Shop Form -->
+      <form id="edit-shop-form" class="hidden space-y-5" novalidate>
+        <div class="surface-card p-5 sm:p-6 space-y-5">
+          <h2 class="text-lg font-bold text-[#1F1D1A]">業種與基本資訊</h2>
+
+          <div id="edit-business-type-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="edit-name" class="block text-sm font-semibold mb-1.5">店家名稱 *</label>
+              <input id="edit-name" type="text" maxlength="80" class="tw-input" required />
+            </div>
+            <div>
+              <label for="edit-phone" class="block text-sm font-semibold mb-1.5">聯絡電話 *</label>
+              <input id="edit-phone" type="tel" maxlength="30" class="tw-input tabular-nums" required />
+            </div>
+          </div>
+
+          <div>
+            <label for="edit-tagline" class="block text-sm font-semibold mb-1.5">一句話介紹</label>
+            <input id="edit-tagline" type="text" maxlength="160" class="tw-input" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="edit-line" class="block text-sm font-semibold mb-1.5">LINE 官方帳號連結（https://）</label>
+              <input id="edit-line" type="url" maxlength="500" class="tw-input" />
+            </div>
+            <div>
+              <label for="edit-maps" class="block text-sm font-semibold mb-1.5">Google 地圖連結（https://）</label>
+              <input id="edit-maps" type="url" maxlength="500" class="tw-input" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="edit-address" class="block text-sm font-semibold mb-1.5">地址或服務範圍</label>
+              <input id="edit-address" type="text" maxlength="200" class="tw-input" />
+            </div>
+            <div>
+              <label for="edit-cover" class="block text-sm font-semibold mb-1.5">封面圖片網址（選填，https://）</label>
+              <input id="edit-cover" type="url" maxlength="500" class="tw-input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card p-5 sm:p-6 space-y-4">
+          <h2 class="text-lg font-bold text-[#1F1D1A]">台灣消費與服務標籤</h2>
+          <div id="edit-recommended-tags" class="flex flex-wrap gap-2"></div>
+          <div class="flex gap-2">
+            <input id="edit-custom-tag-input" type="text" maxlength="40" class="tw-input flex-1" placeholder="新增自訂標籤" />
+            <button type="button" id="edit-add-tag-btn" class="btn-tactile btn-secondary px-4 text-sm shrink-0">新增</button>
+          </div>
+          <div id="edit-selected-tags" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="surface-card p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-[#1F1D1A]">招牌品項與價目表</h2>
+            <button type="button" id="edit-add-menu-btn" class="btn-tactile btn-secondary px-3.5 text-xs">+ 新增品項</button>
+          </div>
+          <div id="edit-menu-rows" class="space-y-3"></div>
+        </div>
+
+        <div class="surface-card p-5 sm:p-6 space-y-4">
+          <h2 class="text-lg font-bold text-[#1F1D1A]">營業時間、停車交通與訂位須知</h2>
+          <div id="edit-hours-rows" class="space-y-2"></div>
+          <div>
+            <label for="edit-parking" class="block text-sm font-semibold mb-1.5">停車與交通指引</label>
+            <textarea id="edit-parking" maxlength="500" class="tw-textarea"></textarea>
+          </div>
+          <div>
+            <label for="edit-faq" class="block text-sm font-semibold mb-1.5">訂位規則與消費須知</label>
+            <textarea id="edit-faq" maxlength="1000" class="tw-textarea"></textarea>
+          </div>
+        </div>
+
+        <div id="edit-error-banner" class="hidden p-4 rounded-xl bg-[#FEE2E2] text-[#B91C1C] text-sm font-medium"></div>
+
+        <button type="submit" id="save-shop-btn" class="btn-tactile btn-primary w-full min-h-[50px] text-base font-bold">
+          儲存變更並立即更新於原網址
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      BUSINESS_TYPES,
+      DAY_DISPLAY_ORDER,
+      DAY_LABELS_TW,
+      copyToClipboard,
+      createDefaultHours,
+      downloadStandaloneHtml,
+      escapeHtml,
+      exportInquiriesCsv,
+      formatTaipeiDateTime,
+      isValidOptionalHttpsUrl,
+      showToast,
+    } from '/assets/common.js';
+
+    let session = {
+      slug: '',
+      editKey: '',
+      shop: null,
+      stats: { views: 0, call_taps: 0, line_taps: 0 },
+      inquiries: [],
+      filter: 'pending',
+    };
+
+    const authSection = document.getElementById('auth-section');
+    const consoleSection = document.getElementById('console-section');
+    const authForm = document.getElementById('auth-form');
+    const authSlugInput = document.getElementById('auth-slug');
+    const authKeyInput = document.getElementById('auth-key');
+    const authError = document.getElementById('auth-error');
+    const authSubmitBtn = document.getElementById('auth-submit-btn');
+
+    const panelInquiries = document.getElementById('panel-inquiries');
+    const editForm = document.getElementById('edit-shop-form');
+    const tabInquiries = document.getElementById('tab-inquiries');
+    const tabEditor = document.getElementById('tab-editor');
+
+    async function authenticateAndLoad(slug, editKey) {
+      authError.classList.add('hidden');
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = '驗證中…';
+
+      try {
+        const resp = await fetch('/api/manage/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, edit_key: editKey }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(data.error || '驗證失敗，請確認代碼與金鑰');
+        }
+
+        session.slug = data.shop.slug;
+        session.editKey = editKey;
+        session.shop = data.shop;
+        session.stats = data.stats || { views: 0, call_taps: 0, line_taps: 0 };
+        session.inquiries = Array.isArray(data.inquiries) ? data.inquiries : [];
+
+        authSection.classList.add('hidden');
+        consoleSection.classList.remove('hidden');
+        renderConsole();
+      } catch (err) {
+        authError.textContent = err.message || '驗證失敗';
+        authError.classList.remove('hidden');
+      } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = '驗證並進入後台';
+      }
+    }
+
+    function renderConsole() {
+      const shop = session.shop;
+      const theme = BUSINESS_TYPES[shop.business_type] || BUSINESS_TYPES.cafe;
+      document.body.setAttribute('data-theme', shop.business_type);
+
+      const catPill = document.getElementById('console-category-pill');
+      catPill.textContent = theme.label;
+      catPill.style.color = theme.accent;
+      catPill.style.background = theme.accentSoft;
+
+      document.getElementById('console-slug-pill').textContent = `/s/${shop.slug}`;
+      document.getElementById('console-shop-name').textContent = shop.name;
+      document.getElementById('console-open-site').href = `/s/${encodeURIComponent(shop.slug)}`;
+
+      document.getElementById('stat-views').textContent = String(session.stats.views || 0);
+      document.getElementById('stat-calls').textContent = String(session.stats.call_taps || 0);
+      document.getElementById('stat-lines').textContent = String(session.stats.line_taps || 0);
+
+      renderInquiries();
+      populateEditForm();
+    }
+
+    function renderInquiries() {
+      const pending = session.inquiries.filter((i) => !i.is_handled);
+      const handled = session.inquiries.filter((i) => i.is_handled);
+
+      document.getElementById('count-pending').textContent = String(pending.length);
+      document.getElementById('count-handled').textContent = String(handled.length);
+      document.getElementById('count-all').textContent = String(session.inquiries.length);
+
+      document.querySelectorAll('.inq-filter-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-inq-filter') === session.filter;
+        btn.className = active
+          ? 'inq-filter-btn text-xs font-semibold px-3.5 py-2 rounded-full bg-[#1F1D1A] text-white cursor-pointer border-0'
+          : 'inq-filter-btn text-xs font-semibold px-3.5 py-2 rounded-full bg-white text-[#6B655E] border border-[#E8E2D9] cursor-pointer';
+      });
+
+      const list =
+        session.filter === 'pending'
+          ? pending
+          : session.filter === 'handled'
+          ? handled
+          : session.inquiries;
+
+      const container = document.getElementById('inquiries-list');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="surface-card p-10 text-center space-y-2">
+            <div class="text-base font-bold text-[#1F1D1A]">目前沒有${
+              session.filter === 'pending' ? '待處理' : session.filter === 'handled' ? '已處理' : ''
+            }預約或詢問</div>
+            <p class="text-sm text-[#6B655E]">當顧客在 <span class="font-mono-tw">/s/${escapeHtml(session.slug)}</span> 送出留言時，將即時顯示於此（系統自動保留最近 90 天紀錄）。</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list
+        .map(
+          (inq) => `
+          <article class="surface-card p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-2 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="status-badge ${inq.is_handled ? 'is-open' : 'is-closed'}">
+                  ${inq.is_handled ? '已處理' : '待處理'}
+                </span>
+                <strong class="text-base text-[#1F1D1A]">${escapeHtml(inq.customer_name)}</strong>
+                <span class="text-xs font-mono-tw text-[#6B655E]">${escapeHtml(inq.contact_info)}</span>
+                <span class="text-xs text-[#6B655E] tabular-nums">・ ${escapeHtml(formatTaipeiDateTime(inq.created_at))}</span>
+              </div>
+              ${
+                inq.preferred_datetime
+                  ? `<div class="text-xs font-semibold text-[#8C4A27] bg-[#FDF4EE] inline-block px-2.5 py-1 rounded-lg">希望時段：${escapeHtml(inq.preferred_datetime)}</div>`
+                  : ''
+              }
+              <p class="text-sm text-[#1F1D1A] whitespace-pre-line leading-relaxed m-0">${escapeHtml(inq.message)}</p>
+            </div>
+
+            <div class="shrink-0">
+              <button type="button" data-toggle-inq="${inq.id}" data-next-handled="${inq.is_handled ? '0' : '1'}"
+                class="btn-tactile ${inq.is_handled ? 'btn-secondary' : 'btn-primary'} px-4 text-xs min-h-[40px]">
+                ${inq.is_handled ? '移回待處理' : '標記已處理'}
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      container.querySelectorAll('button[data-toggle-inq]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = Number(btn.getAttribute('data-toggle-inq'));
+          const nextHandled = btn.getAttribute('data-next-handled') === '1';
+          btn.disabled = true;
+          try {
+            const resp = await fetch(`/api/manage/inquiries/${id}`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-edit-key': session.editKey,
+                'x-shop-slug': session.slug,
+              },
+              body: JSON.stringify({ is_handled: nextHandled }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) throw new Error(data.error || '更新狀態失敗');
+
+            const target = session.inquiries.find((i) => i.id === id);
+            if (target) target.is_handled = Boolean(data.is_handled);
+            renderInquiries();
+            showToast(nextHandled ? '已標記為已處理' : '已移回待處理');
+          } catch (err) {
+            showToast(err.message || '更新失敗');
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    // Editor State & Rendering
+    let draft = null;
+
+    function populateEditForm() {
+      draft = structuredClone(session.shop);
+      draft.hours = draft.hours || createDefaultHours();
+      draft.tw_tags = Array.isArray(draft.tw_tags) ? draft.tw_tags : [];
+      draft.menu = Array.isArray(draft.menu) ? draft.menu : [];
+
+      document.getElementById('edit-name').value = draft.name || '';
+      document.getElementById('edit-phone').value = draft.phone || '';
+      document.getElementById('edit-tagline').value = draft.tagline || '';
+      document.getElementById('edit-line').value = draft.line_url || '';
+      document.getElementById('edit-maps').value = draft.maps_url || '';
+      document.getElementById('edit-address').value = draft.address || '';
+      document.getElementById('edit-cover').value = draft.cover_image || '';
+      document.getElementById('edit-parking').value = draft.parking_note || '';
+      document.getElementById('edit-faq').value = draft.faq_notes || '';
+
+      renderEditBusinessTypes();
+      renderEditTags();
+      renderEditMenu();
+      renderEditHours();
+    }
+
+    function renderEditBusinessTypes() {
+      const container = document.getElementById('edit-business-type-grid');
+      container.innerHTML = Object.values(BUSINESS_TYPES)
+        .map((bt) => {
+          const active = draft.business_type === bt.id;
+          return `<button type="button" data-ebt="${bt.id}"
+            class="text-left p-2.5 rounded-xl border cursor-pointer ${active ? 'bg-white' : 'bg-[#FAF8F5] border-[#E8E2D9]'}"
+            style="${active ? `border-color:${bt.accent};box-shadow:0 0 0 2px ${bt.accentSoft};` : ''}">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${bt.accent};"></span>
+              <span class="text-xs font-semibold text-[#1F1D1A]">${escapeHtml(bt.label)}</span>
+            </div>
+          </button>`;
+        })
+        .join('');
+
+      container.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          draft.business_type = btn.getAttribute('data-ebt');
+          renderEditBusinessTypes();
+          renderEditTags();
+        });
+      });
+    }
+
+    function renderEditTags() {
+      const bt = BUSINESS_TYPES[draft.business_type] || BUSINESS_TYPES.cafe;
+      const recEl = document.getElementById('edit-recommended-tags');
+      const selEl = document.getElementById('edit-selected-tags');
+
+      recEl.innerHTML = bt.recommendedTags
+        .map((tag) => {
+          const active = draft.tw_tags.includes(tag);
+          return `<button type="button" data-ert="${escapeHtml(tag)}"
+            class="text-xs font-medium px-3 py-1.5 rounded-full border cursor-pointer ${active ? 'text-white' : 'bg-[#FAF8F5] border-[#E8E2D9] text-[#1F1D1A]'}"
+            style="${active ? `background:${bt.accent};border-color:${bt.accent};` : ''}">
+            ${active ? '✓ ' : '+ '}${escapeHtml(tag)}
+          </button>`;
+        })
+        .join('');
+
+      recEl.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.getAttribute('data-ert');
+          if (draft.tw_tags.includes(tag)) {
+            draft.tw_tags = draft.tw_tags.filter((t) => t !== tag);
+          } else if (draft.tw_tags.length < 12) {
+            draft.tw_tags.push(tag);
+          }
+          renderEditTags();
+        });
+      });
+
+      selEl.innerHTML = draft.tw_tags
+        .map(
+          (tag, idx) => `<span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-white border border-[#E8E2D9]">
+            ${escapeHtml(tag)}
+            <button type="button" data-erm-tag="${idx}" class="border-0 bg-transparent text-[#6B655E] cursor-pointer p-0">×</button>
+          </span>`
+        )
+        .join('');
+
+      selEl.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          draft.tw_tags.splice(Number(btn.getAttribute('data-erm-tag')), 1);
+          renderEditTags();
+        });
+      });
+    }
+
+    document.getElementById('edit-add-tag-btn').addEventListener('click', () => {
+      const inp = document.getElementById('edit-custom-tag-input');
+      const v = inp.value.trim();
+      if (!v || draft.tw_tags.length >= 12) return;
+      if (!draft.tw_tags.includes(v)) draft.tw_tags.push(v);
+      inp.value = '';
+      renderEditTags();
+    });
+
+    function renderEditMenu() {
+      const container = document.getElementById('edit-menu-rows');
+      container.innerHTML = draft.menu
+        .map(
+          (item, idx) => `
+          <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E2D9] space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input type="text" data-em-idx="${idx}" data-em-field="name" maxlength="60" class="tw-input sm:col-span-7 text-sm" value="${escapeHtml(item.name)}" placeholder="品項名稱" />
+              <div class="sm:col-span-4 flex items-stretch">
+                <span class="inline-flex items-center px-2.5 rounded-l-[12px] border border-r-0 border-[#E8E2D9] bg-white text-xs font-semibold text-[#6B655E]">NT$</span>
+                <input type="text" data-em-idx="${idx}" data-em-field="price" maxlength="20" class="tw-input rounded-l-none text-sm tabular-nums" value="${escapeHtml(item.price)}" placeholder="150" />
+              </div>
+              <button type="button" data-em-del="${idx}" class="sm:col-span-1 min-h-[44px] rounded-xl border border-[#E8E2D9] bg-white text-[#6B655E] cursor-pointer text-sm">刪</button>
+            </div>
+            <input type="text" data-em-idx="${idx}" data-em-field="desc" maxlength="140" class="tw-input text-xs" value="${escapeHtml(item.desc || '')}" placeholder="簡短說明" />
+          </div>
+        `
+        )
+        .join('');
+
+      container.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          draft.menu[Number(inp.getAttribute('data-em-idx'))][inp.getAttribute('data-em-field')] = inp.value;
+        });
+      });
+
+      container.querySelectorAll('button[data-em-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          draft.menu.splice(Number(btn.getAttribute('data-em-del')), 1);
+          renderEditMenu();
+        });
+      });
+    }
+
+    document.getElementById('edit-add-menu-btn').addEventListener('click', () => {
+      if (draft.menu.length >= 40) return;
+      draft.menu.push({ name: '', desc: '', price: '' });
+      renderEditMenu();
+    });
+
+    function renderEditHours() {
+      const container = document.getElementById('edit-hours-rows');
+      container.innerHTML = DAY_DISPLAY_ORDER.map((dayKey) => {
+        const h = draft.hours[dayKey];
+        return `
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8E2D9]">
+            <label class="inline-flex items-center gap-2.5 text-sm font-semibold min-w-[92px] cursor-pointer">
+              <input type="checkbox" data-eh-day="${dayKey}" data-eh-field="open" ${h.open ? 'checked' : ''} class="w-4 h-4 accent-[#8C4A27]" />
+              <span>${escapeHtml(DAY_LABELS_TW[Number(dayKey)])}</span>
+            </label>
+            <div class="flex items-center gap-2 flex-1 justify-end ${h.open ? '' : 'opacity-45 pointer-events-none'}">
+              <input type="time" data-eh-day="${dayKey}" data-eh-field="start" value="${escapeHtml(h.start)}" class="tw-input min-h-[38px] py-1 px-2.5 text-sm w-[122px] tabular-nums" />
+              <span class="text-xs text-[#6B655E]">至</span>
+              <input type="time" data-eh-day="${dayKey}" data-eh-field="end" value="${escapeHtml(h.end)}" class="tw-input min-h-[38px] py-1 px-2.5 text-sm w-[122px] tabular-nums" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const day = inp.getAttribute('data-eh-day');
+          const field = inp.getAttribute('data-eh-field');
+          if (field === 'open') {
+            draft.hours[day].open = inp.checked;
+            renderEditHours();
+          } else {
+            draft.hours[day][field] = inp.value;
+          }
+        });
+      });
+    }
+
+    // Save edited shop
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('edit-error-banner');
+      const saveBtn = document.getElementById('save-shop-btn');
+      errBox.classList.add('hidden');
+
+      draft.name = document.getElementById('edit-name').value.trim();
+      draft.phone = document.getElementById('edit-phone').value.trim();
+      draft.tagline = document.getElementById('edit-tagline').value.trim();
+      draft.line_url = document.getElementById('edit-line').value.trim();
+      draft.maps_url = document.getElementById('edit-maps').value.trim();
+      draft.address = document.getElementById('edit-address').value.trim();
+      draft.cover_image = document.getElementById('edit-cover').value.trim();
+      draft.parking_note = document.getElementById('edit-parking').value.trim();
+      draft.faq_notes = document.getElementById('edit-faq').value.trim();
+
+      if (!draft.name || !draft.phone) {
+        errBox.textContent = '店名與聯絡電話為必填欄位。';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!isValidOptionalHttpsUrl(draft.line_url) || !isValidOptionalHttpsUrl(draft.maps_url) || !isValidOptionalHttpsUrl(draft.cover_image)) {
+        errBox.textContent = 'LINE、Google 地圖與封面圖片網址必須為 https:// 開頭。';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = '儲存更新中…';
+
+      try {
+        const resp = await fetch(`/api/shops/${encodeURIComponent(session.slug)}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-edit-key': session.editKey,
+          },
+          body: JSON.stringify(draft),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || '更新失敗');
+
+        session.shop = data.shop;
+        renderConsole();
+        showToast('店家資料已更新並同步至手機官網');
+      } catch (err) {
+        errBox.textContent = err.message || '儲存失敗，請稍後再試';
+        errBox.classList.remove('hidden');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '儲存變更並立即更新於原網址';
+      }
+    });
+
+    // Event wiring
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const slug = authSlugInput.value.trim().toLowerCase();
+      const key = authKeyInput.value.trim();
+      if (!slug || !key) {
+        authError.textContent = '請完整輸入網址代碼與編輯金鑰。';
+        authError.classList.remove('hidden');
+        return;
+      }
+      authenticateAndLoad(slug, key);
+    });
+
+    tabInquiries.addEventListener('click', () => {
+      panelInquiries.classList.remove('hidden');
+      editForm.classList.add('hidden');
+      tabInquiries.className = 'btn-tactile btn-primary px-4 text-sm min-h-[40px]';
+      tabEditor.className = 'btn-tactile btn-secondary px-4 text-sm min-h-[40px]';
+    });
+
+    tabEditor.addEventListener('click', () => {
+      panelInquiries.classList.add('hidden');
+      editForm.classList.remove('hidden');
+      tabEditor.className = 'btn-tactile btn-primary px-4 text-sm min-h-[40px]';
+      tabInquiries.className = 'btn-tactile btn-secondary px-4 text-sm min-h-[40px]';
+    });
+
+    document.querySelectorAll('.inq-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        session.filter = btn.getAttribute('data-inq-filter');
+        renderInquiries();
+      });
+    });
+
+    document.getElementById('refresh-console-btn').addEventListener('click', () => {
+      authenticateAndLoad(session.slug, session.editKey);
+      showToast('已更新最新統計與預約資料');
+    });
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      exportInquiriesCsv(session.shop.name, session.slug, session.inquiries);
+      showToast('已下載預約清單 CSV（含 UTF-8 BOM）');
+    });
+
+    document.getElementById('console-copy-url').addEventListener('click', () => {
+      copyToClipboard(`${window.location.origin}/s/${session.slug}`, '已複製店家官網網址');
+    });
+
+    document.getElementById('console-download-html').addEventListener('click', () => {
+      downloadStandaloneHtml(session.shop);
+      showToast('已下載獨立單頁 HTML');
+    });
+
+    document.getElementById('console-logout').addEventListener('click', () => {
+      session = { slug: '', editKey: '', shop: null, stats: { views: 0, call_taps: 0, line_taps: 0 }, inquiries: [], filter: 'pending' };
+      authKeyInput.value = '';
+      consoleSection.classList.add('hidden');
+      authSection.classList.remove('hidden');
+    });
+
+    // Init: query param prefill + one-time sessionStorage handoff from /create.html
+    const params = new URLSearchParams(window.location.search);
+    const paramSlug = params.get('slug');
+    if (paramSlug) {
+      authSlugInput.value = paramSlug.toLowerCase();
+    }
+
+    try {
+      const handoffRaw = sessionStorage.getItem('shoppage_tw_handoff');
+      if (handoffRaw) {
+        sessionStorage.removeItem('shoppage_tw_handoff');
+        const handoff = JSON.parse(handoffRaw);
+        if (handoff?.slug && handoff?.edit_key) {
+          authSlugInput.value = handoff.slug;
+          authKeyInput.value = handoff.edit_key;
+          authenticateAndLoad(handoff.slug, handoff.edit_key);
+        }
+      }
+    } catch {}
+  </script>
+</body>
+</html>

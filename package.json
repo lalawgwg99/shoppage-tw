@@ -1,0 +1,15 @@
+{
+  "name": "shoppage-tw",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ShopPage TW — 台灣在地小店 30 秒一頁式手機官網產生器（Cloudflare Pages + D1）",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "db:init:local": "wrangler d1 execute shoppage-tw-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute shoppage-tw-db --remote --file=./schema.sql",
+    "deploy": "wrangler pages deploy public"
+  },
+  "devDependencies": {
+    "wrangler": "^3.114.0"
+  }
+}

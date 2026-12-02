@@ -1,0 +1,8 @@
+name = "shoppage-tw"
+pages_build_output_dir = "public"
+compatibility_date = "2025-03-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shoppage-tw-db"
+database_id = "da8d32f3-7ec5-49a0-bc05-44cfef1c5259"

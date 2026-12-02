@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>30 秒免費建立手機官網 — ShopPage TW</title>
+  <meta name="description" content="輸入店名自動帶入 Google 商家資料，勾選台灣消費標籤與價目，立即產生專屬手機官網與免帳號編輯金鑰。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body class="min-h-[100dvh] flex flex-col" data-theme="cafe">
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/92 backdrop-blur-md border-b border-[#E8E2D9]">
+    <div class="max-w-[1200px] mx-auto px-5 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 no-underline text-[#1F1D1A]">
+        <span class="w-8 h-8 rounded-[10px] text-white inline-flex items-center justify-center shrink-0" style="background:var(--accent);">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/>
+            <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/>
+            <path d="M9 21V13h6v8"/>
+          </svg>
+        </span>
+        <span class="font-bold tracking-tight text-[17px]">ShopPage TW</span>
+        <span class="text-xs text-[#6B655E] hidden sm:inline">/ 30 秒建站精靈</span>
+      </a>
+
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="mobile-preview-toggle" class="lg:hidden btn-tactile btn-secondary px-3.5 text-xs">
+          預覽手機版
+        </button>
+        <a href="/manage.html" class="btn-tactile btn-secondary px-3.5 text-xs sm:text-sm">店家管理後台</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1200px] w-full mx-auto px-5 py-7 flex-1">
+    <!-- Google Places API (New) Quick Lookup Card -->
+    <section class="surface-card p-5 sm:p-6 mb-7">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider mb-1" style="color:var(--accent);">Step 0 · 選填加速</div>
+          <h1 class="text-lg sm:text-xl font-bold text-[#1F1D1A]">搜尋 Google 商家一鍵帶入基本資料</h1>
+          <p class="text-sm text-[#6B655E] mt-0.5">輸入店名或路段（例如：高雄 苓雅 咖啡），自動填入電話、地址、Google 評分與每週營業時間。</p>
+        </div>
+      </div>
+
+      <form id="places-search-form" class="flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="places-query"
+          type="text"
+          maxlength="120"
+          class="tw-input flex-1"
+          placeholder="輸入 Google 地圖上的店名或地址關鍵字…"
+        />
+        <button type="submit" id="places-search-btn" class="btn-tactile btn-primary px-6 text-sm shrink-0">
+          搜尋 Google 商家
+        </button>
+      </form>
+
+      <div id="places-notice" class="hidden mt-3.5 p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E2D9] text-sm text-[#6B655E]"></div>
+      <div id="places-results" class="hidden mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- Split Studio Workbench -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <!-- Left: Form -->
+      <form id="create-shop-form" class="lg:col-span-7 space-y-6" novalidate>
+        <!-- 1. Business Type & Basic Info -->
+        <section class="surface-card p-5 sm:p-6 space-y-5">
+          <div class="flex items-baseline justify-between">
+            <h2 class="text-lg font-bold text-[#1F1D1A]">1. 業種主題與基本資訊</h2>
+            <span class="text-xs text-[#6B655E]">* 為必填欄位</span>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-[#1F1D1A] mb-2">選擇台灣業種主題色 <span class="text-[#B91C1C]">*</span></label>
+            <div id="business-type-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="shop-name" class="block text-sm font-semibold mb-1.5">店家名稱 <span class="text-[#B91C1C]">*</span></label>
+              <input id="shop-name" type="text" maxlength="80" class="tw-input" placeholder="例如：好日手作咖啡" required />
+            </div>
+            <div>
+              <label for="shop-phone" class="block text-sm font-semibold mb-1.5">聯絡電話 <span class="text-[#B91C1C]">*</span></label>
+              <input id="shop-phone" type="tel" maxlength="30" class="tw-input tabular-nums" placeholder="例如：07-338-4210 或 0912-345-678" required />
+            </div>
+          </div>
+
+          <div>
+            <label for="shop-tagline" class="block text-sm font-semibold mb-1.5">一句話介紹（顯示於招牌與分享卡片）</label>
+            <input id="shop-tagline" type="text" maxlength="160" class="tw-input" placeholder="例如：自家淺中焙手沖・每日限量手作甜點" />
+          </div>
+
+          <div>
+            <label for="shop-slug" class="block text-sm font-semibold mb-1.5">專屬網址代碼 <span class="text-[#B91C1C]">*</span></label>
+            <div class="flex items-stretch">
+              <span class="inline-flex items-center px-3.5 rounded-l-[12px] border border-r-0 border-[#E8E2D9] bg-[#FAF8F5] text-sm font-mono-tw text-[#6B655E]">/s/</span>
+              <input id="shop-slug" type="text" maxlength="40" class="tw-input rounded-l-none font-mono-tw" placeholder="例如：haori-coffee" required />
+            </div>
+            <p class="text-xs text-[#6B655E] mt-1.5">僅允許小寫英數字與連字號 (-)，長度 2–40 字元。</p>
+            <div id="slug-conflict-box" class="hidden mt-2 p-3 rounded-xl bg-[#FEE2E2] text-[#B91C1C] text-xs flex items-center justify-between gap-2">
+              <span id="slug-conflict-msg"></span>
+              <button type="button" id="apply-suggested-slug" class="px-3 py-1.5 rounded-lg bg-white text-[#1F1D1A] font-semibold border border-[#E8E2D9] cursor-pointer shrink-0">套用建議代碼</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Contact, Location & Cover -->
+        <section class="surface-card p-5 sm:p-6 space-y-4">
+          <h2 class="text-lg font-bold text-[#1F1D1A]">2. LINE、地圖與封面設定</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="shop-line" class="block text-sm font-semibold mb-1.5">LINE 官方帳號連結（選填）</label>
+              <input id="shop-line" type="url" maxlength="500" class="tw-input" placeholder="https://line.me/R/ti/p/@yourshop" />
+              <p class="text-xs text-[#6B655E] mt-1">未填時手機官網會自動隱藏 LINE 按鈕。</p>
+            </div>
+            <div>
+              <label for="shop-maps" class="block text-sm font-semibold mb-1.5">Google 地圖導航連結（選填）</label>
+              <input id="shop-maps" type="url" maxlength="500" class="tw-input" placeholder="https://maps.google.com/?q=..." />
+            </div>
+          </div>
+
+          <div>
+            <label for="shop-address" class="block text-sm font-semibold mb-1.5">門市地址或服務區域</label>
+            <input id="shop-address" type="text" maxlength="200" class="tw-input" placeholder="例如：高雄市苓雅區青年一路4巷18號" />
+          </div>
+
+          <div>
+            <label for="shop-cover" class="block text-sm font-semibold mb-1.5">封面照片網址（選填，限 https://）</label>
+            <input id="shop-cover" type="url" maxlength="500" class="tw-input" placeholder="留空即自動生成業種微漸層＋店名大字招牌卡" />
+          </div>
+        </section>
+
+        <!-- 3. Taiwan Local Tags -->
+        <section class="surface-card p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-[#1F1D1A]">3. 台灣消費與服務須知標籤</h2>
+            <p class="text-xs text-[#6B655E] mt-0.5">點選快速加入，也可自訂店家專屬規則（最多 12 個）。</p>
+          </div>
+
+          <div id="recommended-tags" class="flex flex-wrap gap-2"></div>
+
+          <div class="flex gap-2">
+            <input id="custom-tag-input" type="text" maxlength="40" class="tw-input flex-1" placeholder="自訂標籤（例如：可開統一編號、需脫鞋）" />
+            <button type="button" id="add-custom-tag-btn" class="btn-tactile btn-secondary px-4 text-sm shrink-0">新增標籤</button>
+          </div>
+
+          <div id="selected-tags-wrap" class="flex flex-wrap gap-2 pt-1"></div>
+        </section>
+
+        <!-- 4. Menu / Price List -->
+        <section class="surface-card p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-[#1F1D1A]">4. 招牌品項與價目表</h2>
+              <p class="text-xs text-[#6B655E] mt-0.5">清楚標示新台幣 NT$ 價格，讓顧客免私訊就能決定。</p>
+            </div>
+            <button type="button" id="add-menu-row-btn" class="btn-tactile btn-secondary px-3.5 text-xs shrink-0">+ 新增品項</button>
+          </div>
+
+          <div id="menu-rows" class="space-y-3"></div>
+        </section>
+
+        <!-- 5. Hours, Parking & FAQ -->
+        <section class="surface-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-[#1F1D1A]">5. 營業時間與常見問題說明</h2>
+              <p class="text-xs text-[#6B655E] mt-0.5">官網將依據台北時間 UTC+8 自動顯示「營業中」或「今日公休」。</p>
+            </div>
+            <button type="button" id="sync-hours-btn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E8E2D9] text-[#1F1D1A] cursor-pointer">
+              將週二時間套用至所有營業日
+            </button>
+          </div>
+
+          <div id="hours-editor" class="space-y-2"></div>
+
+          <div class="pt-2 border-t border-[#E8E2D9] space-y-4">
+            <div>
+              <label for="shop-parking" class="block text-sm font-semibold mb-1.5">停車與大眾運輸指引（Q&A 停車交通回覆依據）</label>
+              <textarea id="shop-parking" maxlength="500" class="tw-textarea" placeholder="例如：店門口可停機車，鄰近民權收費停車場步行 3 分鐘，捷運站 2 號出口步行 5 分鐘。"></textarea>
+            </div>
+            <div>
+              <label for="shop-faq" class="block text-sm font-semibold mb-1.5">訂位規則與消費須知（Q&A 訂位須知回覆依據）</label>
+              <textarea id="shop-faq" maxlength="1000" class="tw-textarea" placeholder="例如：內用低消一杯飲品，4 人以上建議提前預約；若需更改時段請於 24 小時前告知。"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Submit Area -->
+        <div id="form-error-banner" class="hidden p-4 rounded-xl bg-[#FEE2E2] text-[#B91C1C] text-sm font-medium"></div>
+
+        <button type="submit" id="submit-create-btn" class="btn-tactile btn-primary w-full min-h-[52px] text-base font-bold">
+          立即建立手機官網並產生編輯金鑰
+        </button>
+      </form>
+
+      <!-- Right: Sticky Live Mobile Preview -->
+      <aside id="preview-column" class="hidden lg:block lg:col-span-5 lg:sticky lg:top-20">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="text-xs font-semibold text-[#6B655E]">即時手機畫面預覽（台北時間同步）</div>
+          <span id="preview-slug-badge" class="font-mono-tw text-xs px-2.5 py-0.5 rounded-full bg-white border border-[#E8E2D9] text-[#1F1D1A]">/s/your-shop</span>
+        </div>
+        <div class="phone-frame">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="phone-screen">
+            <div class="phone-viewport" id="live-preview-body"></div>
+            <div class="phone-bottom-bar" id="live-preview-bar"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Success & One-Time Edit Key Modal -->
+  <div id="success-modal" class="hidden fixed inset-0 z-50 bg-[#1F1D1A]/60 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-white border border-[#E8E2D9] rounded-[24px] max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-full bg-[#DCFCE7] text-[#15803D] inline-flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <div>
+          <h2 class="text-xl font-bold text-[#1F1D1A]">專屬手機官網已上線</h2>
+          <p class="text-sm text-[#6B655E]">請務必先複製下方「一次性編輯金鑰」妥善保存。</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E2D9]">
+          <div class="text-xs font-semibold text-[#6B655E] mb-1">店家官網網址</div>
+          <div class="flex items-center justify-between gap-2">
+            <code id="created-url-text" class="font-mono-tw text-sm font-semibold text-[#1F1D1A] break-all"></code>
+            <button type="button" id="copy-created-url" class="btn-tactile btn-secondary px-3 text-xs min-h-[36px] shrink-0">複製</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[#FFFBEB] border border-[#B45309]/30">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-bold text-[#B45309]">免帳號編輯金鑰（僅顯示這一次）</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white text-[#B45309] border border-[#B45309]/20">SHA-256 保護</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <code id="created-key-text" class="font-mono-tw text-base font-bold text-[#1F1D1A] break-all"></code>
+            <button type="button" id="copy-created-key" class="btn-tactile btn-primary px-3.5 text-xs min-h-[36px] shrink-0">複製金鑰</button>
+          </div>
+          <p class="text-xs text-[#92400E] mt-2 leading-relaxed">
+            系統僅儲存雜湊值，關閉此視窗後無法再次查詢明文金鑰。之後修改價目或查看顧客預約皆需此金鑰。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <a id="open-created-site" href="#" target="_blank" rel="noopener noreferrer" class="btn-tactile btn-primary text-sm">
+          開啟我的手機官網
+        </a>
+        <button type="button" id="go-manage-btn" class="btn-tactile btn-secondary text-sm">
+          進入店家管理後台
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      BUSINESS_TYPES,
+      DAY_DISPLAY_ORDER,
+      DAY_LABELS_TW,
+      SLUG_REGEX,
+      copyToClipboard,
+      createDefaultHours,
+      escapeHtml,
+      isValidOptionalHttpsUrl,
+      renderMobilePreviewContent,
+      showToast,
+    } from '/assets/common.js';
+
+    const state = {
+      business_type: 'cafe',
+      name: '',
+      tagline: '',
+      slug: '',
+      phone: '',
+      line_url: '',
+      maps_url: '',
+      address: '',
+      cover_image: '',
+      google_place_id: '',
+      google_rating: null,
+      google_rating_count: null,
+      tw_tags: ['LINE Pay', '有 Wi-Fi / 插座'],
+      menu: [
+        { name: '招牌手沖單品咖啡', desc: '當季淺中焙豆單，每日現磨', price: '150' },
+        { name: '自家配方拿鐵', desc: '小農鮮乳搭配焦糖堅果尾韻', price: '140' },
+      ],
+      hours: createDefaultHours(),
+      parking_note: '',
+      faq_notes: '',
+    };
+
+    const form = document.getElementById('create-shop-form');
+    const businessTypeGrid = document.getElementById('business-type-grid');
+    const recommendedTagsEl = document.getElementById('recommended-tags');
+    const selectedTagsWrap = document.getElementById('selected-tags-wrap');
+    const menuRowsEl = document.getElementById('menu-rows');
+    const hoursEditorEl = document.getElementById('hours-editor');
+    const livePreviewBody = document.getElementById('live-preview-body');
+    const livePreviewBar = document.getElementById('live-preview-bar');
+    const previewSlugBadge = document.getElementById('preview-slug-badge');
+    const errorBanner = document.getElementById('form-error-banner');
+    const slugConflictBox = document.getElementById('slug-conflict-box');
+    const slugConflictMsg = document.getElementById('slug-conflict-msg');
+    const applySuggestedSlugBtn = document.getElementById('apply-suggested-slug');
+
+    let lastSuggestedSlug = '';
+    let lastCreatedResult = null;
+
+    function updatePreview() {
+      document.body.setAttribute('data-theme', state.business_type);
+      previewSlugBadge.textContent = `/s/${state.slug || 'your-shop'}`;
+      const rendered = renderMobilePreviewContent(state);
+      livePreviewBody.innerHTML = rendered.bodyHtml;
+      livePreviewBar.innerHTML = rendered.bottomBarHtml;
+    }
+
+    function renderBusinessTypes() {
+      businessTypeGrid.innerHTML = Object.values(BUSINESS_TYPES)
+        .map((bt) => {
+          const active = state.business_type === bt.id;
+          return `
+            <button type="button" data-bt="${bt.id}"
+              class="text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
+                active ? 'bg-white shadow-sm' : 'bg-[#FAF8F5] border-[#E8E2D9]'
+              }"
+              style="${active ? `border-color:${bt.accent};box-shadow:0 0 0 2px ${bt.accentSoft};` : ''}">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${bt.accent};"></span>
+                <span class="text-xs font-semibold text-[#1F1D1A] leading-tight">${escapeHtml(bt.label)}</span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      businessTypeGrid.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.business_type = btn.getAttribute('data-bt');
+          renderBusinessTypes();
+          renderTagsSection();
+          updatePreview();
+        });
+      });
+    }
+
+    function renderTagsSection() {
+      const bt = BUSINESS_TYPES[state.business_type] || BUSINESS_TYPES.cafe;
+      recommendedTagsEl.innerHTML = bt.recommendedTags
+        .map((tag) => {
+          const active = state.tw_tags.includes(tag);
+          return `<button type="button" data-rec-tag="${escapeHtml(tag)}"
+            class="text-xs font-medium px-3 py-1.5 rounded-full border cursor-pointer transition-colors ${
+              active ? 'text-white' : 'bg-[#FAF8F5] border-[#E8E2D9] text-[#1F1D1A]'
+            }"
+            style="${active ? `background:${bt.accent};border-color:${bt.accent};` : ''}">
+            ${active ? '✓ ' : '+ '}${escapeHtml(tag)}
+          </button>`;
+        })
+        .join('');
+
+      recommendedTagsEl.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.getAttribute('data-rec-tag');
+          if (state.tw_tags.includes(tag)) {
+            state.tw_tags = state.tw_tags.filter((t) => t !== tag);
+          } else if (state.tw_tags.length < 12) {
+            state.tw_tags.push(tag);
+          } else {
+            showToast('最多可設定 12 個標籤');
+            return;
+          }
+          renderTagsSection();
+          updatePreview();
+        });
+      });
+
+      selectedTagsWrap.innerHTML =
+        state.tw_tags.length > 0
+          ? state.tw_tags
+              .map(
+                (tag, idx) => `<span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-white border border-[#E8E2D9]">
+                  ${escapeHtml(tag)}
+                  <button type="button" data-rm-tag="${idx}" class="border-0 bg-transparent text-[#6B655E] hover:text-[#B91C1C] cursor-pointer p-0 leading-none" aria-label="移除標籤">×</button>
+                </span>`
+              )
+              .join('')
+          : '<span class="text-xs text-[#6B655E]">尚未選擇任何標籤</span>';
+
+      selectedTagsWrap.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-rm-tag'));
+          state.tw_tags.splice(idx, 1);
+          renderTagsSection();
+          updatePreview();
+        });
+      });
+    }
+
+    document.getElementById('add-custom-tag-btn').addEventListener('click', () => {
+      const input = document.getElementById('custom-tag-input');
+      const val = input.value.trim();
+      if (!val) return;
+      if (state.tw_tags.length >= 12) {
+        showToast('最多可設定 12 個標籤');
+        return;
+      }
+      if (!state.tw_tags.includes(val)) {
+        state.tw_tags.push(val);
+      }
+      input.value = '';
+      renderTagsSection();
+      updatePreview();
+    });
+
+    function renderMenuRows() {
+      menuRowsEl.innerHTML = state.menu
+        .map(
+          (item, idx) => `
+          <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E2D9] space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <input type="text" data-menu-idx="${idx}" data-field="name" maxlength="60"
+                class="tw-input sm:col-span-7 text-sm" placeholder="品項名稱（例如：單品手沖咖啡）"
+                value="${escapeHtml(item.name)}" />
+              <div class="sm:col-span-4 flex items-stretch">
+                <span class="inline-flex items-center px-2.5 rounded-l-[12px] border border-r-0 border-[#E8E2D9] bg-white text-xs font-semibold text-[#6B655E]">NT$</span>
+                <input type="text" data-menu-idx="${idx}" data-field="price" maxlength="20"
+                  class="tw-input rounded-l-none text-sm tabular-nums" placeholder="150"
+                  value="${escapeHtml(item.price)}" />
+              </div>
+              <button type="button" data-del-menu="${idx}"
+                class="sm:col-span-1 min-h-[44px] rounded-xl border border-[#E8E2D9] bg-white text-[#6B655E] hover:text-[#B91C1C] cursor-pointer text-sm font-semibold"
+                aria-label="刪除此品項">刪</button>
+            </div>
+            <input type="text" data-menu-idx="${idx}" data-field="desc" maxlength="140"
+              class="tw-input text-xs" placeholder="簡短說明（選填，例如：花香柑橘調性，冰／熱皆可）"
+              value="${escapeHtml(item.desc)}" />
+          </div>
+        `
+        )
+        .join('');
+
+      menuRowsEl.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const idx = Number(inp.getAttribute('data-menu-idx'));
+          const field = inp.getAttribute('data-field');
+          state.menu[idx][field] = inp.value;
+          updatePreview();
+        });
+      });
+
+      menuRowsEl.querySelectorAll('button[data-del-menu]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-del-menu'));
+          state.menu.splice(idx, 1);
+          renderMenuRows();
+          updatePreview();
+        });
+      });
+    }
+
+    document.getElementById('add-menu-row-btn').addEventListener('click', () => {
+      if (state.menu.length >= 40) {
+        showToast('最多可設定 40 個品項');
+        return;
+      }
+      state.menu.push({ name: '', desc: '', price: '' });
+      renderMenuRows();
+    });
+
+    function renderHoursEditor() {
+      hoursEditorEl.innerHTML = DAY_DISPLAY_ORDER.map((dayKey) => {
+        const h = state.hours[dayKey];
+        return `
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8E2D9]">
+            <label class="inline-flex items-center gap-2.5 text-sm font-semibold text-[#1F1D1A] min-w-[92px] cursor-pointer">
+              <input type="checkbox" data-hour-day="${dayKey}" data-hour-field="open" ${h.open ? 'checked' : ''} class="w-4 h-4 accent-[#8C4A27]" />
+              <span>${escapeHtml(DAY_LABELS_TW[Number(dayKey)])}</span>
+            </label>
+            <div class="flex items-center gap-2 flex-1 justify-end ${h.open ? '' : 'opacity-45 pointer-events-none'}">
+              <input type="time" data-hour-day="${dayKey}" data-hour-field="start" value="${escapeHtml(h.start)}" class="tw-input min-h-[38px] py-1 px-2.5 text-sm w-[122px] tabular-nums" />
+              <span class="text-xs text-[#6B655E]">至</span>
+              <input type="time" data-hour-day="${dayKey}" data-hour-field="end" value="${escapeHtml(h.end)}" class="tw-input min-h-[38px] py-1 px-2.5 text-sm w-[122px] tabular-nums" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      hoursEditorEl.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const day = inp.getAttribute('data-hour-day');
+          const field = inp.getAttribute('data-hour-field');
+          if (field === 'open') {
+            state.hours[day].open = inp.checked;
+            renderHoursEditor();
+          } else {
+            state.hours[day][field] = inp.value;
+          }
+          updatePreview();
+        });
+      });
+    }
+
+    document.getElementById('sync-hours-btn').addEventListener('click', () => {
+      const ref = state.hours['2'];
+      for (const k of DAY_DISPLAY_ORDER) {
+        if (state.hours[k].open) {
+          state.hours[k].start = ref.start;
+          state.hours[k].end = ref.end;
+        }
+      }
+      renderHoursEditor();
+      updatePreview();
+      showToast('已同步所有營業日時間');
+    });
+
+    // Bind scalar form fields
+    const bindings = [
+      ['shop-name', 'name'],
+      ['shop-phone', 'phone'],
+      ['shop-tagline', 'tagline'],
+      ['shop-slug', 'slug'],
+      ['shop-line', 'line_url'],
+      ['shop-maps', 'maps_url'],
+      ['shop-address', 'address'],
+      ['shop-cover', 'cover_image'],
+      ['shop-parking', 'parking_note'],
+      ['shop-faq', 'faq_notes'],
+    ];
+
+    for (const [elId, key] of bindings) {
+      const el = document.getElementById(elId);
+      el.addEventListener('input', () => {
+        if (key === 'slug') {
+          el.value = el.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+          slugConflictBox.classList.add('hidden');
+        }
+        state[key] = el.value;
+        updatePreview();
+      });
+    }
+
+    function syncInputsFromState() {
+      for (const [elId, key] of bindings) {
+        document.getElementById(elId).value = state[key] || '';
+      }
+      renderBusinessTypes();
+      renderTagsSection();
+      renderMenuRows();
+      renderHoursEditor();
+      updatePreview();
+    }
+
+    applySuggestedSlugBtn.addEventListener('click', () => {
+      if (!lastSuggestedSlug) return;
+      state.slug = lastSuggestedSlug;
+      document.getElementById('shop-slug').value = lastSuggestedSlug;
+      slugConflictBox.classList.add('hidden');
+      updatePreview();
+    });
+
+    // Mobile preview toggle
+    const previewCol = document.getElementById('preview-column');
+    const mobileToggleBtn = document.getElementById('mobile-preview-toggle');
+    mobileToggleBtn.addEventListener('click', () => {
+      const isHidden = previewCol.classList.contains('hidden');
+      if (isHidden) {
+        previewCol.classList.remove('hidden');
+        mobileToggleBtn.textContent = '收合手機預覽';
+        previewCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        previewCol.classList.add('hidden');
+        mobileToggleBtn.textContent = '預覽手機版';
+      }
+    });
+
+    // Google Places Lookup
+    const placesForm = document.getElementById('places-search-form');
+    const placesQueryInput = document.getElementById('places-query');
+    const placesBtn = document.getElementById('places-search-btn');
+    const placesNotice = document.getElementById('places-notice');
+    const placesResults = document.getElementById('places-results');
+
+    placesForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const query = placesQueryInput.value.trim();
+      if (!query) {
+        showToast('請輸入要搜尋的店名或地址');
+        return;
+      }
+
+      placesBtn.disabled = true;
+      placesBtn.textContent = '查詢中…';
+      placesNotice.classList.add('hidden');
+      placesResults.classList.add('hidden');
+
+      try {
+        const resp = await fetch('/api/places/lookup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query }),
+        });
+        const data = await resp.json().catch(() => ({}));
+
+        if (data.message) {
+          placesNotice.textContent = data.message;
+          placesNotice.classList.remove('hidden');
+        }
+
+        const list = Array.isArray(data.places) ? data.places : [];
+        if (list.length > 0) {
+          placesResults.innerHTML = list
+            .map(
+              (p, i) => `
+              <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E2D9] flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-[#1F1D1A] truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-xs text-[#6B655E] mt-0.5">${escapeHtml(p.address || '無地址資訊')}</div>
+                  <div class="text-xs text-[#6B655E] mt-1 tabular-nums">
+                    ${p.phone ? `電話：${escapeHtml(p.phone)}` : ''}
+                    ${p.google_rating ? ` ・ ★ ${escapeHtml(p.google_rating)} (${escapeHtml(p.google_rating_count || 0)})` : ''}
+                  </div>
+                </div>
+                <button type="button" data-apply-place="${i}" class="btn-tactile btn-primary px-3 text-xs min-h-[36px] shrink-0">一鍵套用</button>
+              </div>
+            `
+            )
+            .join('');
+
+          placesResults.classList.remove('hidden');
+          placesResults.querySelectorAll('button[data-apply-place]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const p = list[Number(btn.getAttribute('data-apply-place'))];
+              state.name = p.name || state.name;
+              state.address = p.address || state.address;
+              state.phone = p.phone || state.phone;
+              state.maps_url = p.maps_url || state.maps_url;
+              state.google_place_id = p.google_place_id || '';
+              state.google_rating = p.google_rating ?? null;
+              state.google_rating_count = p.google_rating_count ?? null;
+              if (p.hours) state.hours = p.hours;
+              if (p.suggested_slug && !state.slug) state.slug = p.suggested_slug;
+              syncInputsFromState();
+              showToast(`已套用「${p.name}」資料`);
+            });
+          });
+        }
+      } catch {
+        placesNotice.textContent = '查詢服務暫時無法使用，請直接手動填寫下方表單。';
+        placesNotice.classList.remove('hidden');
+      } finally {
+        placesBtn.disabled = false;
+        placesBtn.textContent = '搜尋 Google 商家';
+      }
+    });
+
+    // Submit Create Shop
+    const submitBtn = document.getElementById('submit-create-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBanner.classList.add('hidden');
+      slugConflictBox.classList.add('hidden');
+
+      const name = state.name.trim();
+      const phone = state.phone.trim();
+      const slug = state.slug.trim().toLowerCase();
+
+      if (!name) {
+        errorBanner.textContent = '請填寫店家名稱。';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+      if (!phone || phone.length < 5) {
+        errorBanner.textContent = '請填寫有效的聯絡電話（至少 5 碼）。';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+      if (!SLUG_REGEX.test(slug)) {
+        errorBanner.textContent = '專屬網址代碼僅限小寫英數字與連字號 (-)，長度需為 2 至 40 字元。';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+      if (!isValidOptionalHttpsUrl(state.line_url)) {
+        errorBanner.textContent = 'LINE 連結必須以 https:// 開頭。';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+      if (!isValidOptionalHttpsUrl(state.maps_url)) {
+        errorBanner.textContent = 'Google 地圖連結必須以 https:// 開頭。';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+      if (!isValidOptionalHttpsUrl(state.cover_image)) {
+        errorBanner.textContent = '封面照片網址必須以 https:// 開頭。';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '正在建立專屬手機官網…';
+
+      try {
+        const resp = await fetch('/api/shops', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...state,
+            slug,
+            name,
+            phone,
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+
+        if (resp.status === 409 && data.suggested_slug) {
+          lastSuggestedSlug = data.suggested_slug;
+          slugConflictMsg.textContent = data.error || '此網址代碼已被使用';
+          slugConflictBox.classList.remove('hidden');
+          document.getElementById('shop-slug').focus();
+          return;
+        }
+
+        if (!resp.ok) {
+          throw new Error(data.error || '建立失敗，請檢查欄位後再試');
+        }
+
+        lastCreatedResult = data;
+        const fullUrl = `${window.location.origin}${data.url}`;
+        document.getElementById('created-url-text').textContent = fullUrl;
+        document.getElementById('created-key-text').textContent = data.edit_key;
+        document.getElementById('open-created-site').href = data.url;
+        document.getElementById('success-modal').classList.remove('hidden');
+      } catch (err) {
+        errorBanner.textContent = err.message || '建立店家時發生錯誤，請稍後再試。';
+        errorBanner.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '立即建立手機官網並產生編輯金鑰';
+      }
+    });
+
+    document.getElementById('copy-created-url').addEventListener('click', () => {
+      if (!lastCreatedResult) return;
+      copyToClipboard(`${window.location.origin}${lastCreatedResult.url}`, '已複製官網網址');
+    });
+
+    document.getElementById('copy-created-key').addEventListener('click', () => {
+      if (!lastCreatedResult) return;
+      copyToClipboard(lastCreatedResult.edit_key, '已複製一次性編輯金鑰');
+    });
+
+    document.getElementById('go-manage-btn').addEventListener('click', () => {
+      if (!lastCreatedResult) return;
+      try {
+        sessionStorage.setItem(
+          'shoppage_tw_handoff',
+          JSON.stringify({
+            slug: lastCreatedResult.shop.slug,
+            edit_key: lastCreatedResult.edit_key,
+          })
+        );
+      } catch {}
+      window.location.href = `/manage.html?slug=${encodeURIComponent(lastCreatedResult.shop.slug)}`;
+    });
+
+    syncInputsFromState();
+  </script>
+</body>
+</html>

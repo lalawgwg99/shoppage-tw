@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDF4EE"/>
+      <stop offset="52%" stop-color="#FAF8F5"/>
+      <stop offset="100%" stop-color="#F5E1D2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="32" fill="#FFFFFF" stroke="#E8E2D9" stroke-width="2"/>
+  <rect x="120" y="132" width="72" height="6" rx="3" fill="#8C4A27"/>
+  <text x="120" y="218" font-family="'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif" font-size="64" font-weight="700" fill="#1F1D1A">ShopPage TW</text>
+  <text x="120" y="294" font-family="'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif" font-size="34" font-weight="500" fill="#6B655E">台灣在地小店 30 秒一頁式手機官網產生器</text>
+  <rect x="120" y="366" width="210" height="52" rx="26" fill="#DCFCE7"/>
+  <text x="225" y="400" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-size="22" font-weight="700" fill="#15803D">台北時間即時營業</text>
+  <rect x="350" y="366" width="210" height="52" rx="26" fill="#06C755"/>
+  <text x="455" y="400" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">LINE 一鍵聯繫</text>
+  <rect x="580" y="366" width="230" height="52" rx="26" fill="#FDF4EE" stroke="#8C4A27" stroke-opacity="0.25"/>
+  <text x="695" y="400" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-size="22" font-weight="700" fill="#8C4A27">免帳號編輯金鑰</text>
+</svg>

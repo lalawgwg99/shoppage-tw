@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ShopPage TW — 台灣在地小店 30 秒一頁式手機官網產生器</title>
+  <meta name="description" content="專為台灣在地小店打造：搜尋 Google 商家一鍵帶入、內建 LINE 聯繫、台北時間即時營業狀態與免帳號預約收件匣，30 秒擁有秒開手機官網。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body class="min-h-[100dvh] flex flex-col">
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/92 backdrop-blur-md border-b border-[#E8E2D9]">
+    <div class="max-w-[1160px] mx-auto px-5 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 no-underline text-[#1F1D1A]">
+        <span class="w-8 h-8 rounded-[10px] bg-[#8C4A27] text-white inline-flex items-center justify-center shrink-0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/>
+            <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/>
+            <path d="M9 21V13h6v8"/>
+          </svg>
+        </span>
+        <span class="font-bold tracking-tight text-[17px]">ShopPage TW</span>
+        <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FDF4EE] text-[#8C4A27] border border-[#8C4A27]/20">台灣在地版</span>
+      </a>
+
+      <nav class="flex items-center gap-2 sm:gap-5 text-sm font-medium">
+        <a href="#workflow" class="hidden md:inline-block text-[#6B655E] hover:text-[#1F1D1A] transition-colors">三步驟流程</a>
+        <a href="#samples" class="hidden sm:inline-block text-[#6B655E] hover:text-[#1F1D1A] transition-colors">範例店家</a>
+        <a href="/manage.html" class="text-[#6B655E] hover:text-[#1F1D1A] transition-colors px-2 py-2">店家後台</a>
+        <a href="/create.html" class="btn-tactile btn-primary px-4 text-sm">30 秒免費建立</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Asymmetric Two-Column Hero -->
+    <section class="max-w-[1160px] mx-auto px-5 pt-10 pb-14 lg:pt-16 lg:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E8E2D9] text-xs font-semibold text-[#8C4A27]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#8C4A27]"></span>
+            專為台灣在地小店與代建接案設計
+          </div>
+
+          <h1 class="text-[32px] sm:text-[42px] lg:text-[48px] font-bold leading-[1.18] tracking-[-0.025em] text-[#1F1D1A]">
+            30 秒把 Google 地圖商家，變成秒開手機官網
+          </h1>
+
+          <p class="text-[16px] sm:text-[17px] text-[#6B655E] max-w-[56ch] leading-[1.75]">
+            不用買主機、不用記密碼、不用學複雜後台。支援搜尋 Google 商家一鍵帶入、LINE 官方帳號直連、台北時間即時營業狀態與免帳號預約收件匣，讓 IG 自介與 LINE 分享連結立刻專業起來。
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <a href="/create.html" class="btn-tactile btn-primary px-6 text-[15px]">
+              立即免費建立官網
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="#samples" class="btn-tactile btn-secondary px-5 text-[15px]">
+              查看台灣範例店家
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[#E8E2D9]">
+            <div class="text-xs">
+              <div class="font-bold text-[#1F1D1A]">台北時區判定</div>
+              <div class="text-[#6B655E] mt-0.5">即時顯示營業中／公休</div>
+            </div>
+            <div class="text-xs">
+              <div class="font-bold text-[#1F1D1A]">LINE 一鍵聯繫</div>
+              <div class="text-[#6B655E] mt-0.5">底部懸浮行動列直達</div>
+            </div>
+            <div class="text-xs">
+              <div class="font-bold text-[#1F1D1A]">免帳號編輯金鑰</div>
+              <div class="text-[#6B655E] mt-0.5">SHA-256 雜湊保護</div>
+            </div>
+            <div class="text-xs">
+              <div class="font-bold text-[#1F1D1A]">零廣告追蹤</div>
+              <div class="text-[#6B655E] mt-0.5">純淨秒開無第三方 Cookie</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Interactive Mobile Preview Showcase -->
+        <div class="lg:col-span-5">
+          <div class="flex items-center justify-center gap-2 mb-3" id="hero-preview-tabs" aria-label="切換範例預覽">
+            <button type="button" data-preview-idx="0" class="hero-tab text-xs font-semibold px-3 py-1.5 rounded-full bg-[#1F1D1A] text-white cursor-pointer border-0">咖啡焙煎所</button>
+            <button type="button" data-preview-idx="1" class="hero-tab text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-[#6B655E] border border-[#E8E2D9] cursor-pointer">髮藝工作室</button>
+            <button type="button" data-preview-idx="2" class="hero-tab text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-[#6B655E] border border-[#E8E2D9] cursor-pointer">冷氣清洗修繕</button>
+          </div>
+          <div class="phone-frame">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen" style="height: 600px;">
+              <div class="phone-viewport" id="hero-phone-body">
+                <div class="space-y-3 pt-2">
+                  <div class="skeleton h-36 w-full"></div>
+                  <div class="skeleton h-14 w-full"></div>
+                  <div class="skeleton h-40 w-full"></div>
+                </div>
+              </div>
+              <div class="phone-bottom-bar" id="hero-phone-bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Workflow Section -->
+    <section id="workflow" class="border-y border-[#E8E2D9] bg-white/75">
+      <div class="max-w-[1160px] mx-auto px-5 py-14 lg:py-16">
+        <div class="max-w-xl mb-10">
+          <div class="text-xs font-bold tracking-wider uppercase text-[#8C4A27] mb-2">Workflow</div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1F1D1A]">三步驟完成上線，顧客立即能看價目與預約</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="p-6 rounded-[18px] bg-[#FAF8F5] border border-[#E8E2D9]">
+            <div class="font-mono-tw text-xs font-semibold text-[#8C4A27] mb-3">STEP 01</div>
+            <h3 class="text-lg font-bold text-[#1F1D1A] mb-2">搜尋 Google 商家一鍵帶入</h3>
+            <p class="text-sm text-[#6B655E] leading-relaxed">
+              輸入店名或地址即可由後端安全查詢 Google Places API，自動帶入電話、地址、地圖連結、評分與每週營業時間，未設金鑰也可流暢手動填寫。
+            </p>
+          </article>
+
+          <article class="p-6 rounded-[18px] bg-[#FAF8F5] border border-[#E8E2D9]">
+            <div class="font-mono-tw text-xs font-semibold text-[#8C4A27] mb-3">STEP 02</div>
+            <h3 class="text-lg font-bold text-[#1F1D1A] mb-2">勾選台灣消費標籤與價目</h3>
+            <p class="text-sm text-[#6B655E] leading-relaxed">
+              內建 7 大台灣常見業種配色與在地標籤（低消、LINE Pay、Wi-Fi 插座、全預約制、到府服務），右側同步預覽手機實機排版。
+            </p>
+          </article>
+
+          <article class="p-6 rounded-[18px] bg-[#FAF8F5] border border-[#E8E2D9]">
+            <div class="font-mono-tw text-xs font-semibold text-[#8C4A27] mb-3">STEP 03</div>
+            <h3 class="text-lg font-bold text-[#1F1D1A] mb-2">取得專屬網址與免帳號金鑰</h3>
+            <p class="text-sm text-[#6B655E] leading-relaxed">
+              立即生成含 LINE/IG 預覽圖卡的 SSR 短網址 <span class="font-mono-tw text-xs">/s/您的代碼</span>，憑一次性編輯金鑰隨時修改價目、處理 90 天預約收件匣與匯出 CSV。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured 3 Taiwan Sample Shops -->
+    <section id="samples" class="max-w-[1160px] mx-auto px-5 py-14 lg:py-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+        <div>
+          <div class="text-xs font-bold tracking-wider uppercase text-[#8C4A27] mb-2">Live Taiwan Demos</div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1F1D1A]">台灣在地範例店家</h2>
+          <p class="text-sm text-[#6B655E] mt-1.5">以下皆為直接由 Cloudflare D1 與 Pages Functions SSR 渲染的真實互動頁面，點擊即可體驗。</p>
+        </div>
+        <a href="/create.html" class="btn-tactile btn-secondary px-4 text-sm self-start sm:self-auto">
+          建立屬於你的頁面
+        </a>
+      </div>
+
+      <div id="sample-shops-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="surface-card p-6 space-y-4">
+          <div class="skeleton h-5 w-24"></div>
+          <div class="skeleton h-7 w-48"></div>
+          <div class="skeleton h-12 w-full"></div>
+          <div class="skeleton h-20 w-full"></div>
+          <div class="skeleton h-11 w-full"></div>
+        </div>
+        <div class="surface-card p-6 space-y-4">
+          <div class="skeleton h-5 w-24"></div>
+          <div class="skeleton h-7 w-48"></div>
+          <div class="skeleton h-12 w-full"></div>
+          <div class="skeleton h-20 w-full"></div>
+          <div class="skeleton h-11 w-full"></div>
+        </div>
+        <div class="surface-card p-6 space-y-4">
+          <div class="skeleton h-5 w-24"></div>
+          <div class="skeleton h-7 w-48"></div>
+          <div class="skeleton h-12 w-full"></div>
+          <div class="skeleton h-20 w-full"></div>
+          <div class="skeleton h-11 w-full"></div>
+        </div>
+      </div>
+
+      <div id="samples-error" class="hidden mt-6 p-4 rounded-xl bg-[#FEE2E2] text-[#B91C1C] text-sm font-medium"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#E8E2D9] bg-white/60">
+    <div class="max-w-[1160px] mx-auto px-5 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#6B655E]">
+      <div>
+        <span class="font-bold text-[#1F1D1A]">ShopPage TW</span> — 台灣在地小店 30 秒一頁式手機官網產生器・零廣告追蹤 Cookie
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="/create.html" class="hover:text-[#1F1D1A]">立即建立官網</a>
+        <a href="/manage.html" class="hover:text-[#1F1D1A]">店家管理後台</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import {
+      BUSINESS_TYPES,
+      escapeHtml,
+      getTaiwanOpenStatus,
+      renderMobilePreviewContent,
+    } from '/assets/common.js';
+
+    const grid = document.getElementById('sample-shops-grid');
+    const errorBox = document.getElementById('samples-error');
+    const heroPhoneBody = document.getElementById('hero-phone-body');
+    const heroPhoneBar = document.getElementById('hero-phone-bar');
+    const heroTabs = document.querySelectorAll('.hero-tab');
+
+    let loadedSamples = [];
+
+    function renderHeroPhone(index) {
+      const shop = loadedSamples[index];
+      if (!shop) return;
+      const rendered = renderMobilePreviewContent(shop);
+      heroPhoneBody.innerHTML = rendered.bodyHtml;
+      heroPhoneBar.innerHTML = rendered.bottomBarHtml;
+
+      heroTabs.forEach((btn, idx) => {
+        if (idx === index) {
+          btn.className = 'hero-tab text-xs font-semibold px-3 py-1.5 rounded-full bg-[#1F1D1A] text-white cursor-pointer border-0';
+        } else {
+          btn.className = 'hero-tab text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-[#6B655E] border border-[#E8E2D9] cursor-pointer';
+        }
+      });
+    }
+
+    heroTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-preview-idx')) || 0;
+        renderHeroPhone(idx);
+      });
+    });
+
+    function renderSampleCard(shop) {
+      const theme = BUSINESS_TYPES[shop.business_type] || BUSINESS_TYPES.cafe;
+      const status = getTaiwanOpenStatus(shop.hours);
+      const topMenu = (shop.menu || []).slice(0, 2);
+      const tags = (shop.tw_tags || []).slice(0, 3);
+
+      return `
+        <article class="surface-card overflow-hidden flex flex-col justify-between" data-theme="${escapeHtml(shop.business_type)}">
+          <div>
+            <div style="height:6px;background:${theme.accent};"></div>
+            <div class="p-6">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="color:${theme.accent};background:${theme.accentSoft};">
+                  ${escapeHtml(theme.label)}
+                </span>
+                <span class="status-badge ${status.isOpen ? 'is-open' : 'is-closed'}">
+                  <span class="status-dot"></span>
+                  ${escapeHtml(status.badgeText)}
+                </span>
+              </div>
+
+              <h3 class="text-xl font-bold text-[#1F1D1A] tracking-tight">${escapeHtml(shop.name)}</h3>
+              <p class="text-sm text-[#6B655E] mt-1.5 line-clamp-2">${escapeHtml(shop.tagline || '')}</p>
+
+              ${
+                shop.google_rating !== null
+                  ? `<div class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F1D1A] tabular-nums">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="#D97706" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                      ${escapeHtml(Number(shop.google_rating).toFixed(1))}
+                      <span class="text-[#6B655E] font-normal">(${escapeHtml(shop.google_rating_count || 0)} 則評論)</span>
+                    </div>`
+                  : ''
+              }
+
+              ${
+                tags.length > 0
+                  ? `<div class="flex flex-wrap gap-1.5 mt-4">
+                      ${tags.map((t) => `<span class="text-xs px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E8E2D9] text-[#1F1D1A]">${escapeHtml(t)}</span>`).join('')}
+                    </div>`
+                  : ''
+              }
+
+              ${
+                topMenu.length > 0
+                  ? `<div class="mt-4 pt-3.5 border-t border-[#E8E2D9] space-y-2">
+                      ${topMenu
+                        .map(
+                          (item) => `<div class="flex items-baseline justify-between gap-2 text-sm">
+                            <span class="text-[#1F1D1A] truncate">${escapeHtml(item.name)}</span>
+                            <span class="font-bold tabular-nums shrink-0" style="color:${theme.accent};">NT$${escapeHtml(item.price)}</span>
+                          </div>`
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <div class="px-6 pb-6 pt-2 flex items-center gap-2">
+            <a href="/s/${encodeURIComponent(shop.slug)}" class="btn-tactile flex-1 text-sm text-white" style="background:${theme.accent};border-color:${theme.accent};">
+              開啟手機官網
+            </a>
+            <a href="/manage.html?slug=${encodeURIComponent(shop.slug)}" class="btn-tactile btn-secondary px-3.5 text-xs">
+              後台
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
+    async function loadSamples() {
+      try {
+        const resp = await fetch('/api/shops');
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.error || '無法載入範例店家');
+        }
+        loadedSamples = Array.isArray(data.shops) ? data.shops : [];
+        if (loadedSamples.length === 0) {
+          grid.innerHTML = `
+            <div class="md:col-span-3 surface-card p-8 text-center text-sm text-[#6B655E]">
+              目前尚未匯入範例店家資料，請先執行 <code class="font-mono-tw bg-[#FAF8F5] px-2 py-0.5 rounded">npx wrangler d1 execute shoppage-tw-db --local --file=./schema.sql</code>。
+            </div>`;
+          return;
+        }
+        grid.innerHTML = loadedSamples.map(renderSampleCard).join('');
+        renderHeroPhone(0);
+      } catch (err) {
+        grid.innerHTML = '';
+        errorBox.textContent = err.message || '載入範例店家時發生錯誤，請確認本機 Pages 開發伺服器與 D1 已啟動。';
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    loadSamples();
+  </script>
+</body>
+</html>

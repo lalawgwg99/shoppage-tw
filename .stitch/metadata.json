@@ -1,0 +1,23 @@
+{
+  "projectId": "11998242474666389788",
+  "title": "ShopPage TW 台灣在地小店官網產生器",
+  "designSystem": {
+    "assetId": "1a092baeb15143e4bdc00ec309ee5ed2",
+    "resourceName": "assets/1a092baeb15143e4bdc00ec309ee5ed2",
+    "sourceScreenId": "18100083245754167745"
+  },
+  "screens": [
+    {
+      "id": "7efcaf5bfcdc4ce39f092936a10a6d39",
+      "title": "ShopPage TW 台灣在地小店 30 秒手機官網產生器 首頁",
+      "deviceType": "DESKTOP",
+      "targetFile": "public/index.html"
+    },
+    {
+      "id": "3d153be1f6254baf9be43c0ee7f8d0ca",
+      "title": "苓雅巷弄焙煎所 - 手機官網",
+      "deviceType": "MOBILE",
+      "targetFile": "functions/s/[slug].js"
+    }
+  ]
+}
